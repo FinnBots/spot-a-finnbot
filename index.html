@@ -182,6 +182,9 @@ html:not(.fb-js) .fb-theme{ display:none; }
 body.is-portrait .fb-bot{ width:20px; height:20px; }
 
 /* ---- 2. CABINET ------------------------------------------------------- */
+/* light theme's small words (SCORE, LIVES, Paid, hints): the grey was 2.6:1 on the peach. Here and not in :root above, so the
+   three mark-only games keep their own palettes (check-contrast.js, 2026-12-22) */
+:root{ --muted:#5f5058; }
 /* Rings are box-shadow spread only: they paint OUTSIDE the box and never take
    layout, so fitCanvas' letterbox maths is untouched. */
 canvas#game, canvas{
