@@ -613,9 +613,13 @@ body .play.free{ background:#2f5fe0; }
 
   /* THE BOARD IS THERE FROM THE START (26 Dec 2026): 4 people came, nobody stayed 30 s; the page was an empty space over a button.
      Twenty-five Bots are shown before a round, and a tap on any of them presses Play free. Pictures only: no round, no clock, no entry. */
+  /* free players are children: no Bots holding a drink before a round or in a FREE one. A prize round keeps every Bot, because the
+     prize scanner rebuilds its board from the entry and must find the same one. */
+  function soberBots(){ var o = {}; Object.keys(botTraits).forEach(function(n){ var b = botTraits[n];
+    if(!/Bottle|Beer|Glass|Stein/.test(b.DBotDrink || '') && !/Drunk/.test((b.DBotEyes || '') + (b.DBotMouth || ''))) o[n] = b; }); return o; }
   function showWaiting(){
     if(!botTraits || currentRound) return;
-    var ids = Object.keys(botTraits).filter(function(n){ return !/Bottle|Beer|Glass|Stein/.test(botTraits[n].DBotDrink || ''); }); grid.innerHTML = '';   /* no Bots holding a drink on the front page */
+    var ids = Object.keys(soberBots()); grid.innerHTML = '';
     for(var i=0;i<25;i++){
       var t = document.createElement('button'), n = ids.splice(Math.floor(Math.random()*ids.length), 1)[0];
       t.className = 'tile'; t.type = 'button'; t.setAttribute('aria-label', 'Start a free round');
@@ -728,7 +732,7 @@ body .play.free{ background:#2f5fe0; }
     // Grid is now DERIVED from the signature (deterministic) so the prize
     // scanner can independently recompute the correct tile and verify a win
     // claim on-chain. No Math.random in the round path.
-    var built = buildRoundDeterministic(botTraits, hex, EXCLUDED_BOT_NUMBERS);
+    var built = buildRoundDeterministic(free ? soberBots() : botTraits, hex, EXCLUDED_BOT_NUMBERS);
     var tier = built.tier;
     var targetBotNumber = built.targetBotNumber;
 
