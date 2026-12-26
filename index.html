@@ -583,7 +583,7 @@ body .play.free{ background:#2f5fe0; }
       console.error('[spot-a-finnbot] failed to load game data', e);
     }
     dataReady = true;
-    if(botTraits){ freeBtn.disabled = false; freeBtn.textContent = 'Play free'; }
+    if(botTraits){ freeBtn.disabled = false; freeBtn.textContent = 'Play free'; showWaiting(); }
     else { freeBtn.textContent = 'Couldn\u2019t load the Bots \u2014 refresh to try again'; }
   })();
 
@@ -609,6 +609,19 @@ body .play.free{ background:#2f5fe0; }
     var html = 'Find the Bot with: <b>' + values.join(', ') + '</b>';
     if(revealedKey){ html += '<br/>Hint: <b>' + revealedKey + ' = ' + traits[revealedKey] + '</b>'; }
     targetPrompt.innerHTML = html;
+  }
+
+  /* THE BOARD IS THERE FROM THE START (26 Dec 2026): 4 people came, nobody stayed 30 s; the page was an empty space over a button.
+     Twenty-five Bots are shown before a round, and a tap on any of them presses Play free. Pictures only: no round, no clock, no entry. */
+  function showWaiting(){
+    if(!botTraits || currentRound) return;
+    var ids = Object.keys(botTraits).filter(function(n){ return !/Bottle|Beer|Glass|Stein/.test(botTraits[n].DBotDrink || ''); }); grid.innerHTML = '';   /* no Bots holding a drink on the front page */
+    for(var i=0;i<25;i++){
+      var t = document.createElement('button'), n = ids.splice(Math.floor(Math.random()*ids.length), 1)[0];
+      t.className = 'tile'; t.type = 'button'; t.setAttribute('aria-label', 'Start a free round');
+      t.innerHTML = botImageHTML(n, ''); t.addEventListener('click', function(){ freeBtn.click(); }); grid.appendChild(t);
+    }
+    targetPrompt.textContent = 'One of these crowds hides the Bot we describe. Tap any Bot to start, free.';
   }
 
   function renderGrid(round){
@@ -804,6 +817,7 @@ body .play.free{ background:#2f5fe0; }
     playBtn.disabled = !canPlay();
     playBtn.textContent = canPlay() ? 'Play (' + CFG.ENTRY_FEE + ' $OIL)' : 'Connect wallet to play for $OIL';
     if(wallet.pubkey) checkHolder(wallet.pubkey);
+    showWaiting();
   }
 
   function getProvider(){
