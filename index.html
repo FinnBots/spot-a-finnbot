@@ -1325,6 +1325,9 @@ body .play.free{ background:#2f5fe0; }
   if (!goal) return;
   var coarse = false;
   try { coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch (e) { /* desktop */ }
+  /* a tablet keeps the direction keys on screen and has no swipe layer (stickiness.js section 8), so a "layer" game says
+     "Arrows to run and climb" there, never "Swipe" (PE-2026-12-25-tablet-coach-swipe) */
+  if (coarse && at('data-fb-gesture') === 'layer' && Math.min(innerWidth, innerHeight) >= 600) touch = touch.replace(/^Swipe\b/, 'Arrows');
   var hint = (coarse ? touch : keys) || touch || keys;
   var box = document.createElement('div');
   box.className = 'fb-coach';
